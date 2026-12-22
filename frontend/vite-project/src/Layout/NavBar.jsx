@@ -2,6 +2,7 @@ import { useContext, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import AuthContext from '../Components/AuthContext'
 import Icon from '../Components/Icon'
+import Logo from '../Components/Logo'
 
 
 
@@ -42,17 +43,12 @@ const NavBar = () => {
     <header className="sticky top-0 z-50 border-b border-[#E5E0D8] bg-white">
       <div className="mx-auto flex h-16 w-full max-w-[1500px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-5">
         <Link to="/home" className="flex shrink-0 items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-lg bg-[#F2E5E8] text-[#701F32]">
-            <Icon name="graduationCap" size={20} />
-          </span>
-          <span className="leading-tight">
-            <span className="block text-[15px] font-semibold tracking-tight text-[#252525]">
-              Campus Connect
-            </span>
-            <span className="block text-[10px] font-medium uppercase tracking-[0.16em] text-[#6B7280]">
-              Student Portal
-            </span>
-          </span>
+          <Logo
+            size={38}
+            className="gap-2.5"
+            nameClassName="hidden sm:block"
+            textClassName="text-[15px] tracking-tight text-[#252525]"
+          />
         </Link>
       
      

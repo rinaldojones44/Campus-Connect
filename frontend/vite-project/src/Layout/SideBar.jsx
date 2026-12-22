@@ -2,6 +2,7 @@ import { useContext } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import AuthContext from '../Components/AuthContext'
 import Icon from '../Components/Icon'
+import Logo from '../Components/Logo'
 
 
 
@@ -55,11 +56,8 @@ const SideBar = () => {
 
   return (
     <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-56 shrink-0 flex-col overflow-y-auto border-r border-white/10 bg-[#701F32] px-4 py-5 lg:flex xl:w-60">
-      <div className="mb-5 flex items-center gap-2.5 px-2 text-white">
-        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white/10">
-          <Icon name="graduationCap" size={19} />
-        </span>
-        <span className="text-sm font-semibold tracking-wide">Campus Connect</span>
+      <div className="mb-5 px-2">
+        <Logo size={36} variant="inverse" textClassName="text-sm" />
       </div>
       {loading ? (
         <div className="space-y-3 px-1">
@@ -135,12 +133,7 @@ const SideBar = () => {
       ) : (
         <>
           <div className="rounded-lg border border-white/15 p-4 text-white">
-            <span className="grid size-9 place-items-center rounded-lg bg-white/10">
-              <Icon name="graduationCap" size={19} />
-            </span>
-            <p className="mt-3 text-sm font-semibold">
-              Campus Connect
-            </p>
+            <Logo size={36} variant="inverse" textClassName="text-sm" />
             <p className="mt-1 text-xs leading-5 text-white/70">
               Sign in to access your campus resources.
             </p>

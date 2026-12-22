@@ -1,7 +1,8 @@
 import { useContext } from 'react'
-import { GraduationCap, LayoutDashboard, Users, BriefcaseBusiness, ShieldCheck, Database, Activity, LogOut, MegaphoneIcon, CalendarDays, BookOpen } from 'lucide-react'
+import { LayoutDashboard, Users, BriefcaseBusiness, ShieldCheck, Database, LogOut, MegaphoneIcon, CalendarDays, BookOpen } from 'lucide-react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import AuthContext from '../AuthContext'
+import Logo from '../Logo'
 
 
 
@@ -33,12 +34,13 @@ const handleLogout = () => {
     <div className="admin-dashboard flex h-screen min-h-screen overflow-hidden bg-[#FAF8F5] text-[#1E293B]">
       <aside className="flex h-screen min-h-[100dvh] w-[72px] shrink-0 flex-col border-r border-white/10 bg-[#701F32] px-2.5 py-5 sm:w-[250px] sm:px-4 sm:py-6">
         <div className="mb-9 flex items-center justify-center gap-3 px-1 sm:justify-start sm:px-2">
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#C5A059] text-[#701F32]">
-            <GraduationCap size={21} strokeWidth={2} aria-hidden="true" />
-          </span>
-          <span className="hidden text-[15px] font-semibold tracking-[-0.02em] text-[#C5A059] sm:block">
-            Campus Connect
-          </span>
+          <Logo
+            size={40}
+            variant="inverse"
+            className="gap-3"
+            nameClassName="hidden sm:block"
+            textClassName="text-[15px] tracking-[-0.02em] text-[#F8F3E8]"
+          />
         </div>
 
         <p className="mb-3 hidden px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/55 sm:block">

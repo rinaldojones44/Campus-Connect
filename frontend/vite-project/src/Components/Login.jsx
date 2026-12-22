@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom'
 
 import OtpContext from './Otp Verification/OtpContext'
 import { showInfoToast } from '../utils/toastNotifications'
+import Logo from './Logo'
 
 const Login = () => {
 
@@ -103,15 +104,7 @@ const Login = () => {
           <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full border border-[#C5A059]/30" />
           <div className="absolute -right-8 -top-8 h-48 w-48 rounded-full border border-[#C5A059]/25" />
           <div className="relative">
-            <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#C5A059]/60 bg-white/5 text-[#C5A059]">
-                <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
-                  <path d="m2 9 10-5 10 5-10 5L2 9Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-                  <path d="M6 11v5c3.5 2.7 8.5 2.7 12 0v-5M22 9v6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </span>
-              <span className="text-lg font-semibold tracking-wide">Campus Connect</span>
-            </div>
+            <Logo size={44} variant="inverse" showTagline taglineClassName="text-white/70" />
             <p className="mt-20 text-sm font-medium uppercase tracking-[0.24em] text-[#D8BD83]">A better campus experience</p>
             <h1 className="mt-5 max-w-lg text-5xl font-semibold leading-tight tracking-tight xl:text-6xl">Your campus.<br />Connected.</h1>
             <p className="mt-6 text-lg text-white/75">Learn. Collaborate. Stay informed.</p>
@@ -129,14 +122,8 @@ const Login = () => {
 
         <section className="flex items-center justify-center px-5 py-10 sm:px-8 lg:px-14 xl:px-20">
           <div className="w-full max-w-md">
-            <div className="mb-12 flex items-center gap-3 lg:hidden">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#701F32] text-[#C5A059]">
-                <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
-                  <path d="m2 9 10-5 10 5-10 5L2 9Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-                  <path d="M6 11v5c3.5 2.7 8.5 2.7 12 0v-5M22 9v6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </span>
-              <span className="font-semibold text-[#701F32]">Campus Connect</span>
+            <div className="mb-12 lg:hidden">
+              <Logo size={40} showTagline />
             </div>
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#9A7540]">Student portal</p>
             <h2 className="mt-3 text-4xl font-semibold tracking-tight text-[#292522] sm:text-[2.75rem]">Welcome back</h2>

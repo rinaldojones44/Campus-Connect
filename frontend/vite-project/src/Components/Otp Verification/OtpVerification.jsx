@@ -3,6 +3,7 @@ import OtpContext from './OtpContext'
 import { useLocation } from 'react-router-dom'
 import { useNavigate } from 'react-router-dom'
 import AuthContext from '../AuthContext'
+import Logo from '../Logo'
 
 const OtpVerification = () => {
 
@@ -79,14 +80,8 @@ catch(error){
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#F8F5EF] px-5 py-10 text-[#292522]">
       <main className="w-full max-w-md">
-        <div className="mb-8 flex items-center justify-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#701F32] text-[#C5A059]">
-            <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
-              <path d="m2 9 10-5 10 5-10 5L2 9Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-              <path d="M6 11v5c3.5 2.7 8.5 2.7 12 0v-5M22 9v6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
-          <span className="text-lg font-semibold tracking-wide text-[#701F32]">Campus Connect</span>
+        <div className="mb-8 flex justify-center">
+          <Logo size={44} showTagline />
         </div>
 
         <section className="rounded-2xl border border-[#E8E1D6] bg-white p-7 shadow-[0_18px_50px_rgba(54,39,26,0.10)] sm:p-9">
