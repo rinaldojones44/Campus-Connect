@@ -40,7 +40,7 @@ const NavBar = () => {
   const closeMenu = () => setMenuOpen(false)
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#E5E0D8] bg-white">
+    <header className="sticky top-0 z-50 border-b shadow-2xs border-[#E5E0D8] bg-white">
       <div className="mx-auto flex h-16 w-full max-w-[1500px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-5">
         <Link to="/home" className="flex shrink-0 items-center gap-3">
           <Logo
