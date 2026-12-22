@@ -20,22 +20,13 @@ const Attendance = () => {
 
     const[department,setDepartment] = useState("")
     const[batch,setBatch] = useState("")
-   
-    
     const[semester,setSemester] = useState("")
     const[students,setStudents] = useState([])
     const[attendance,setAttendance] = useState([])
     const[subject,setSubject]=useState("")
 
 
-    // useEffect(()=>{
-    //   console.log("Students Data:",students)
-    // },[students])
-
-    // useEffect(()=>{
-
-    //   console.log("Attendance Data:",attendance)
-    // },[attendance])
+    
 
     
     const handleSubmit = async(e)=>{

@@ -10,17 +10,11 @@ const HomePage = () => {
   const {user} = useContext(AuthContext)
   const{students,professors} = useContext(AdminContext)
 
-console.log("User role:", user?.role)
-console.log("User status:", user?.status)
-console.log("Not admin:", user?.role !== "admin")
-console.log("Is active:", user?.status === "Active")
-
-//   console.log(user)
-//   // console.log(user.role)
 
 
 
-  console.log(user)
+
+  
   return (
     <div className="relative min-h-screen bg-[#F8F7F4]">
       <div

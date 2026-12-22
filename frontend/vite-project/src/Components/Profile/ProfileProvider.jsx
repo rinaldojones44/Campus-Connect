@@ -25,7 +25,7 @@ const ProfileProvider = ({children}) => {
        setLoginDetails(response.data)
        
       
-      //  console.log(loginDetails)
+      
       }
 
      catch(error){
@@ -48,7 +48,7 @@ const ProfileProvider = ({children}) => {
          item.id === receivedData.id?updateData.data : item
         )))
 
-        // console.log(updateData)
+       
 
         toast.success("Profile Updated Successfully")
          
@@ -61,7 +61,7 @@ const ProfileProvider = ({children}) => {
        toast.success("Profile Created Successfully")
 
       await getProfessorProfile()
-    // console.log(response.data)
+  
        }
   }
 
@@ -86,7 +86,7 @@ const ProfileProvider = ({children}) => {
          item.id === receivedData.id?updateData.data : item
         )))
 
-        // console.log(updateData)
+       
 
         toast.success("Profile Updated Successfully")
          

@@ -76,7 +76,7 @@ const MaterialProvider = ({children}) => {
        const response = await api.get("/campus/material")
 
        setMaterial(response.data)
-      //  console.log(material)
+     
       }
       catch(error){
         console.log(error.message)

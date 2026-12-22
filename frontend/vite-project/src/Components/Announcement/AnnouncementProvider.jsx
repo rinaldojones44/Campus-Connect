@@ -19,8 +19,7 @@ const AnnouncementProvider = ({children}) => {
 
      const {user} = useContext(AuthContext)
 
-     console.log(user)
-     
+    
 
   const createAnnouncement = async(data,editId)=>{
    
@@ -113,12 +112,7 @@ const getMyAnnouncement = async()=>{
     }
 }
 
-// useEffect(()=>{
 
-//   getAnnouncement(),
-//   getMyAnnouncement()
-
-// },[])
 
 useEffect(() => {
 

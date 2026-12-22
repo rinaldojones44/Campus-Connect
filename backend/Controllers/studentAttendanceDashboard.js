@@ -6,7 +6,7 @@ export const getAttendanceRecord = async(req,res)=>{
     const { semester } = req.params
     const registerNumber = req.user.registerNumber
 
-    console.log(registerNumber)
+   
 
     const attendanceRecord = await Attendance.find({
       semester,
@@ -46,13 +46,8 @@ export const getAttendanceRecord = async(req,res)=>{
     const attendancePercentage = totalConductedHours>0
     ?(totalPresentHours/totalConductedHours*100)
     :null
-    // console.log("Present Hours:",totalPresentHours)
-    // console.log("Absent Hours:",totalAbsentHours)
-    // console.log("Conducted Hours:",totalConductedHours)
-
-    // console.log("Attendance Percentage of semester 1:",attendancePercentage ,"%")
-
-     return res.status(200).json(studentAttendance)
+    
+    return res.status(200).json(studentAttendance)
 
     
   } catch (error) {

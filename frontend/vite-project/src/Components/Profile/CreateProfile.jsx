@@ -62,7 +62,7 @@ useEffect(()=>{
      
   },[receivedData])
 
-  // console.log(receivedData)
+ 
 
   const handleSubmit = async(e)=>{
 

@@ -25,8 +25,7 @@ const OtpVerification = () => {
    return ()=>window.clearInterval(timer)
  },[])
 
-//  const resendTime = resendAvailableAt ? new Date(resendAvailableAt).getTime() : 0
-//  const resendSeconds = Math.max(0,Math.ceil((resendTime-now)/1000))
+
 
 const handleVerify = async(e)=>{
 
@@ -67,18 +66,15 @@ catch(error){
   try{
      setErrorMessage("")
 
-     const response = await requestOtp(email,purpose,loginId)
-    //  setResendAvailableAt(response.resendAvailableAt)
+      await requestOtp(email,purpose,loginId)
+    
   }
   catch(error){
     setErrorMessage(error.response?.data?.message || error.message || "OTP resend failed")
   }
  }
 
- const verifyPasswordChangeOtp = async(e)=>{
-
-        
- }
+ 
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#F8F5EF] px-5 py-10 text-[#292522]">
@@ -132,7 +128,6 @@ catch(error){
             <button
               type="button"
               onClick={resend}
-              // disabled={resendSeconds > 0}
               className="w-full rounded-lg px-4 py-2 text-sm font-medium text-[#701F32] transition hover:bg-[#F8F5EF] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Resend

@@ -46,9 +46,6 @@ const Login = () => {
         }
       })
 
-      // localStorage.setItem('token',response.data.token)
-      // login(response.data.user)
-      // navigate('/home')
       resetForm()
     }
     catch(error){
