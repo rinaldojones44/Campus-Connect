@@ -1,0 +1,1 @@
+export const ATTENDANCE_THRESHOLD = 75
