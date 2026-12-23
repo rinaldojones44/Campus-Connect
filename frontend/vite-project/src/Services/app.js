@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const RAW_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+const RAW_API_URL = 'https://campus-connect-1-89m8.onrender.com/api' || 'http://localhost:5000/api'
 const API_URL = RAW_API_URL.replace(/\/+$/, '')
 
 const api = axios.create({
