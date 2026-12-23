@@ -6,6 +6,7 @@ import Logo from '../Components/Logo'
 
 
 
+
 const getInitials = (name = '') =>
   name
     .split(' ')
@@ -55,6 +56,8 @@ const SideBar = () => {
   const links = user?.role === 'professor' ? professorLinks : studentLinks
 
   return (
+
+    <div>
     <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-56 shrink-0 flex-col overflow-y-auto border-r border-white/10 bg-[#701F32] px-4 py-5 lg:flex xl:w-60">
       <div className="mb-5 px-2">
         <Logo size={36} variant="inverse" textClassName="text-sm" />
@@ -154,6 +157,9 @@ const SideBar = () => {
         </>
       )}
     </aside>
+
+   
+    </div>
   )
 }
 

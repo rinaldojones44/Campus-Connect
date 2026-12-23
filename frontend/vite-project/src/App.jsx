@@ -27,6 +27,7 @@ import ManageAnnouncement from './Components/Admin/ManageAnnouncement.jsx'
 import ManageEvent from './Components/Admin/ManageEvent.jsx'
 import ManageStudyMaterial from './Components/Admin/ManageStudyMaterial.jsx'
 
+
 import AnnouncementProvider from './Components/Announcement/AnnouncementProvider'
 import EventProvider from './Components/Event/EventProvider'
 import AuthProvider from './Components/AuthProvider'
@@ -35,14 +36,15 @@ import AttendanceProvider from './Components/Attendence/AttendanceProvider'
 import ProfileProvider from './Components/Profile/ProfileProvider'
 import AdminProvider from './Components/Admin/AdminProvider'
 import OtpProvider from './Components/Otp Verification/OtpProvider'
+import SideBar from './Layout/SideBar.jsx'
 
 
 const App = () => {
   return (
     <div>
-      {/* <OtpVerification> */}
-      <BrowserRouter>
-      <OtpProvider>
+    
+    <BrowserRouter>
+    <OtpProvider>
     <AdminProvider>
     <ProfileProvider>
     <AttendanceProvider>
@@ -88,6 +90,7 @@ const App = () => {
       </ProfileProvider>
       </AdminProvider>
       </OtpProvider>
+    
       <Toaster
         position="top-right"
         toastOptions={{
@@ -115,6 +118,7 @@ const App = () => {
         }}
       />
       </BrowserRouter>
+      
 
       
 

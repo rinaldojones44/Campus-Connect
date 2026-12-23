@@ -6,6 +6,7 @@ import Logo from '../Components/Logo'
 
 
 
+
 const getInitials = (name = '') =>
   name
     .split(' ')
@@ -22,10 +23,26 @@ const navLinkClass = ({ isActive }) =>
       : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900',
   ].join(' ')
 
+const professorLinks = [
+  { to: '/home', label: 'Dashboard' },
+  { to: '/announcement', label: 'Announcements' },
+  { to: '/event', label: 'Events' },
+  { to: '/uploadMaterial', label: 'Study Materials' },
+  { to: '/attendance', label: 'Attendance' },
+]
+
+const studentLinks = [
+  { to: '/home', label: 'Dashboard' },
+  { to: '/material', label: 'Study Materials' },
+  { to: '/attendanceDashboard', label: 'Attendance' },
+]
+
 const NavBar = () => {
   const { user, logout, loading } = useContext(AuthContext)
   const [menuOpen, setMenuOpen] = useState(false)
   const navigate = useNavigate()
+  const links = user?.role === 'professor' ? professorLinks : studentLinks
+  
 
   
 
