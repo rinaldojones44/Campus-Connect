@@ -1,6 +1,8 @@
 import axios, { Axios } from 'axios'
 
-const API_URL = import.meta.env.VITE_API_URL
+const API_URL =  `https://campus-connect-1-89m8.onrender.com/api`
+
+// console.log(API_URL)
 
 const api = axios.create({
     baseURL:API_URL
