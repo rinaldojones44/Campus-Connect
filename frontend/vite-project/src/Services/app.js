@@ -16,6 +16,10 @@ api.interceptors.request.use((config)=>{
         config.headers.Authorization  = `Bearer ${token}`
       }
 
+    console.log("Base URL:", config.baseURL)
+    console.log("Endpoint:", config.url)
+    console.log("Final URL:", api.getUri(config))
+
       return config
 },
  (error)=>{

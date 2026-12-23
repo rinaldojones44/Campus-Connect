@@ -20,8 +20,12 @@ const hashesMatch = (storedHash, enteredHash) => {
 }
 
 export const requestOtp = async(req,res)=>{
+    console.log("STEP 1: OTP controller reached")
     try{
         const {email,purpose,loginId} = req.body
+
+         console.log("STEP 2: Purpose:", purpose)
+        
 
         if(
             (purpose !== "register" && purpose !== "login" && purpose!=="password change" && purpose!=="forgot password") ||
@@ -65,7 +69,12 @@ export const requestOtp = async(req,res)=>{
             {upsert:true,new:true,setDefaultsOnInsert:true}
         )
 
+        console.log("OTP: Starting email delivery")
+
+
          await sendOtpEmail(email,otp,purpose)
+
+        console.log("OTP: Email delivery completed")
 
          res.status(200).json({message:"Otp Sent Successfully"})
     }
@@ -74,6 +83,8 @@ export const requestOtp = async(req,res)=>{
 
 
         if(purpose === "login"){
+
+        console.log("STEP 3: Login OTP started")
 
             if(!loginId){
                 return res.status(400).json({message:"loginId is missing"})
