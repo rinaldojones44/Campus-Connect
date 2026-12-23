@@ -32,14 +32,7 @@ app.get('/about' , (req,res)=>{
     res.send("Campus Connect helps students connect with their campus.")
 })
 
-app.use(cors({
-    origin: [
-        "http://localhost:5173",
-        "https://campus-connect-topaz-five.vercel.app"
-    ],
-    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"]
-}))
+app.use(cors())
 app.use(express.json())
 
 
