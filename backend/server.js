@@ -1,5 +1,6 @@
 import 'dotenv/config'
 import express from 'express'
+import dns from "node:dns";
 
 import { dbConnect } from './Config/db.js'
 
@@ -14,6 +15,7 @@ import adminRoutes from './Routes/adminRoutes.js'
 import cors from 'cors'
 
 
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
 const app = express()
 
@@ -42,6 +44,8 @@ app.use('/api/campus',attendenceRoutes)
 app.use('/api/campus',profileRoutes)
 app.use('/api/campus',adminRoutes)
 const PORT = process.env.PORT || 5000
+
+
 
 const startApp = async()=>{
 
