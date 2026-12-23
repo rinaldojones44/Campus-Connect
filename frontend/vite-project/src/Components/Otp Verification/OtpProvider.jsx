@@ -14,7 +14,7 @@ const OtpProvider = ({children}) => {
         }
 
         const endpoint = purpose === "password change"
-            ? '/campus/request-otp/password-change/'
+            ? '/campus/request-otp/password-change'
             : '/campus/request-otp'
         const response = await api.post(endpoint,payload)
          showInfoToast("Otp Sent", "otp-sent")

@@ -20,7 +20,7 @@ const AuthProvider = ({children}) => {
 
             try{
 
-            const response = await api.get('campus/user',{
+            const response = await api.get('/campus/user',{
 
                
             })

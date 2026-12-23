@@ -24,7 +24,7 @@ const Register = () => {
         e.preventDefault()
 
         try{
-           await api.post("campus/register",{
+           await api.post("/campus/register",{
                 name,
                 email,
                 department,

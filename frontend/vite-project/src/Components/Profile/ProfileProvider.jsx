@@ -20,7 +20,7 @@ const ProfileProvider = ({children}) => {
 
       try{
 
-       const response = await api.get('campus/profile/loginUser')
+       const response = await api.get('/campus/profile/loginUser')
 
        setLoginDetails(response.data)
        

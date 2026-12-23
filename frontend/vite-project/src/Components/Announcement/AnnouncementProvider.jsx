@@ -69,7 +69,7 @@ const AnnouncementProvider = ({children}) => {
 
     else{
 
-    await api.post("campus/announcement",data)
+    await api.post("/campus/announcement",data)
          
    
 

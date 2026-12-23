@@ -45,10 +45,10 @@ const App = () => {
     
     <BrowserRouter>
     <OtpProvider>
+    <AuthProvider>
     <AdminProvider>
     <ProfileProvider>
     <AttendanceProvider>
-    <AuthProvider>
     <MaterialProvider>
     <EventProvider>
     <AnnouncementProvider>
@@ -85,10 +85,10 @@ const App = () => {
       </AnnouncementProvider>
       </EventProvider>
       </MaterialProvider>
-      </AuthProvider>
       </AttendanceProvider>
       </ProfileProvider>
       </AdminProvider>
+      </AuthProvider>
       </OtpProvider>
     
       <Toaster

@@ -1,11 +1,10 @@
-import axios, { Axios } from 'axios'
+import axios from 'axios'
 
-const API_URL =  `https://campus-connect-1-89m8.onrender.com/api`
-
-// console.log(API_URL)
+const RAW_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+const API_URL = RAW_API_URL.replace(/\/+$/, '')
 
 const api = axios.create({
-    baseURL:API_URL
+    baseURL: API_URL
 })
 
 api.interceptors.request.use((config)=>{

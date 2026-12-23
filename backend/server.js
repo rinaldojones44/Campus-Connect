@@ -18,6 +18,7 @@ import cors from 'cors'
 dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
 const app = express()
+app.set('trust proxy', 1)
 
 app.get('/' , (req,res)=>{
 
@@ -32,10 +33,17 @@ app.get('/about' , (req,res)=>{
     res.send("Campus Connect helps students connect with their campus.")
 })
 
+const envOrigins = (process.env.CLIENT_URL || process.env.FRONTEND_URL || '')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean)
+
 app.use(cors({
     origin: [
         "http://localhost:5173",
-        "https://campus-connect-topaz-five.vercel.app"
+        "https://campus-connect-topaz-five.vercel.app",
+        /^https:\/\/campus-connect(-[a-z0-9-]+)?\.vercel\.app$/,
+        ...envOrigins
     ]
 }))
 app.use(express.json())
@@ -66,6 +74,7 @@ const startApp = async()=>{
       catch(error){
 
         console.log(error)
+        process.exit(1)
       }
 }
 

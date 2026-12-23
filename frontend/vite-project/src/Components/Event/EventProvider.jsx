@@ -61,7 +61,7 @@ const EventProvider = ({children}) => {
 
       else{
        
-      await api.post("campus/event",
+      await api.post("/campus/event",
       data)
 
       toast.success("Event Created Successfully")
@@ -86,7 +86,7 @@ const EventProvider = ({children}) => {
 
     try{
 
-     const response=  await api.get("campus/event")
+     const response=  await api.get("/campus/event")
      setEvent(response.data)
 
     }
