@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router-dom'
 import AuthContext from '../Components/AuthContext'
 import Icon from '../Components/Icon'
 import Logo from '../Components/Logo'
+import { getWorkspaceLinks } from './navigationLinks'
 
 
 
@@ -33,26 +34,8 @@ const iconClass = ({ isActive }) =>
   
 const SideBar = () => {
   const { user, loading } = useContext(AuthContext)
-  
 
-  const professorLinks = [
-    { to: '/home', label: 'Dashboard', icon: 'home', end: true },
-    { to: '/announcement', label: 'Announcements', icon: 'megaphone' },
-    { to: '/event', label: 'Events', icon: 'calendar' },
-    { to: '/uploadMaterial', label: 'Study Materials', icon: 'upload' },
-    { to: '/attendance', label: 'Attendance', icon: 'clipboardCheck' },
-    { to: '/profile', label: 'My Profile', icon: 'user' },
-  ]
-
-  const studentLinks = [
-    { to: '/home', label: 'Dashboard', icon: 'home', end: true },
-    { to: '/profile', label: 'My Profile', icon: 'user' },
-    { to: '/material', label: 'Study Materials', icon: 'bookOpen' },
-    { label: 'Fee Payment', icon: 'creditCard', soon: true },
-    { to: '/attendanceDashboard', label: 'Attendance', icon: 'clipboardCheck' },
-  ]
-
-  const links = user?.role === 'professor' ? professorLinks : studentLinks
+  const links = getWorkspaceLinks(user?.role)
 
   return (
     <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-56 shrink-0 flex-col overflow-y-auto border-r border-white/10 bg-[#701F32] px-4 py-5 lg:flex xl:w-60">

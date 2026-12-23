@@ -4,6 +4,7 @@ import bcrypt from 'bcryptjs'
 
 import PendingRegister from "../Models/PendingRegister.js";
 import PendingLogin from "../Models/PendingLogin.js";
+import { escapeRegex, hasActiveMemberRecord } from "../utils/checkSidebarAccess.js";
 
 export const registerUser = async(req,res)=>{
  
@@ -12,13 +13,19 @@ export const registerUser = async(req,res)=>{
 
       const purpose = "register"
 
-      if(!name || !email || !password || !registerNumber ){
+      const normalizedName = typeof name === "string" ? name.trim() : ""
+      const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : ""
+      const normalizedRegisterNumber = typeof registerNumber === "string" ? registerNumber.trim() : ""
+
+      if(!normalizedName || !normalizedEmail || !password || !normalizedRegisterNumber ){
         return res.status(409).json({
             message:"All fields required"
         })
       }
 
-      const existingUser = await User.findOne({email})
+      const existingUser = await User.findOne({
+        email: { $regex: new RegExp(`^${escapeRegex(normalizedEmail)}$`, "i") }
+      })
      
       if(existingUser ){
         return res.status(409).json({message:"User already exist"})
@@ -26,15 +33,21 @@ export const registerUser = async(req,res)=>{
 
       const hashedPassword = await bcrypt.hash(password, 10)
       
-      const user = await PendingRegister.create({
-        name,
-        email,
-        department,
-        registerNumber,
-        password : hashedPassword,
-        purpose:purpose,
-        expiresAt:new Date(Date.now()+5*60*1000)
-      })
+      const user = await PendingRegister.findOneAndUpdate(
+        { email: normalizedEmail },
+        {
+          $set: {
+            name: normalizedName,
+            email: normalizedEmail,
+            department,
+            registerNumber: normalizedRegisterNumber,
+            password : hashedPassword,
+            purpose:purpose,
+            expiresAt:new Date(Date.now()+5*60*1000)
+          }
+        },
+        { upsert: true, new: true, setDefaultsOnInsert: true }
+      )
 
       res.status(200).json({
         message:"User Registered successfully",
@@ -59,11 +72,17 @@ export const loginUser = async(req,res)=>{
 
         const{email,password,registerNumber} = req.body
 
-        if(!email || !password || !registerNumber){
+        const normalizedEmail = typeof email === "string" ? email.trim() : ""
+        const normalizedRegisterNumber = typeof registerNumber === "string" ? registerNumber.trim() : ""
+
+        if(!normalizedEmail || !password || !normalizedRegisterNumber){
            return res.status(400).json({message:"Email, register number, and password are required"})
         }
 
-        const user = await User.findOne({email,registerNumber})
+        const user = await User.findOne({
+          email: { $regex: new RegExp(`^${escapeRegex(normalizedEmail)}$`, "i") },
+          registerNumber: { $regex: new RegExp(`^\\s*${escapeRegex(normalizedRegisterNumber)}\\s*$`, "i") }
+        })
 
         if(!user){
            return res.status(400).json({message:"Invalid Email or Register Number"})
@@ -105,7 +124,14 @@ export const getUser = async(req,res)=>{
             })
         }
 
-    res.status(200).json({user})
+    const hasSidebarAccess = user.role !== "admin" && await hasActiveMemberRecord(user.registerNumber)
+
+    res.status(200).json({
+      user: {
+        ...user.toObject(),
+        hasSidebarAccess
+      }
+    })
 
   }
   catch(error){

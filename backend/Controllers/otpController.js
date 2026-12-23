@@ -7,6 +7,7 @@ import sendOtpEmail from '../utils/sendOtpEmail.js'
 import User from '../Models/User.js'
 import PendingLogin from '../Models/PendingLogin.js'
 import jwt from "jsonwebtoken";
+import { escapeRegex, hasActiveMemberRecord } from '../utils/checkSidebarAccess.js';
 
 const maxAttempts = 5
 const otpLifetimeMs = 5*60*1000
@@ -22,12 +23,13 @@ const hashesMatch = (storedHash, enteredHash) => {
 export const requestOtp = async(req,res)=>{
     try{
         const {email,purpose,loginId} = req.body
+        const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : ""
 
         if(
             (purpose !== "register" && purpose !== "login" && purpose!=="password change" && purpose!=="forgot password") ||
-            (purpose === "register" && (typeof email !== "string" || !email)) ||
+            (purpose === "register" && !normalizedEmail) ||
             (purpose === "login" && (typeof loginId !== "string" || !loginId)) ||
-            (purpose === "forgot password" && (typeof email !== "string" || !email))
+            (purpose === "forgot password" && !normalizedEmail)
         ){
             return res.status(400).json({message:"A valid purpose and required identifier are required"})
         }
@@ -40,13 +42,13 @@ export const requestOtp = async(req,res)=>{
 
         if(purpose === "register"){
 
-        const pendingRegister = await PendingRegister.findOne({email})
+        const pendingRegister = await PendingRegister.findOne({email: normalizedEmail}).sort({expiresAt: -1})
 
         if(!pendingRegister || (pendingRegister.expiresAt && pendingRegister.expiresAt <= now)){
             return res.status(404).json({message:"Pending registration not found or expired"})
         }
 
-        let otpRecord = await OtpVerification.findOne({email,purpose:"register"})
+        let otpRecord = await OtpVerification.findOne({email: normalizedEmail,purpose:"register"})
         if(otpRecord){
             if(otpRecord.attempts >= maxAttempts){
                 return res.status(429).json({message:"Maximum OTP attempts exceeded"})
@@ -54,7 +56,7 @@ export const requestOtp = async(req,res)=>{
         }
 
         otpRecord = await OtpVerification.findOneAndUpdate(
-            {email,purpose:"register"},
+            {email: normalizedEmail,purpose:"register"},
             {
                 $set:{
                     otpHash,
@@ -65,7 +67,7 @@ export const requestOtp = async(req,res)=>{
             {upsert:true,new:true,setDefaultsOnInsert:true}
         )
 
-         await sendOtpEmail(email,otp,purpose)
+         await sendOtpEmail(normalizedEmail,otp,purpose)
 
          res.status(200).json({message:"Otp Sent Successfully"})
     }
@@ -154,18 +156,18 @@ if (purpose === "password change") {
 }
 
 if (purpose === "forgot password") {
-    const user = await User.findOne({email})
+    const user = await User.findOne({email: { $regex: new RegExp(`^${escapeRegex(normalizedEmail)}$`, "i") }})
     if(!user){
         return res.status(404).json({message:"User not found"})
     }
 
-    const existingOtp = await OtpVerification.findOne({email,purpose:"forgot password"})
+    const existingOtp = await OtpVerification.findOne({email: normalizedEmail,purpose:"forgot password"})
     if(existingOtp && existingOtp.attempts >= maxAttempts){
         return res.status(429).json({message:"Maximum OTP attempts exceeded"})
     }
 
     await OtpVerification.findOneAndUpdate(
-        {email,purpose:"forgot password"},
+        {email: normalizedEmail,purpose:"forgot password"},
         {
             $set:{
                 otpHash,
@@ -176,7 +178,7 @@ if (purpose === "forgot password") {
         {upsert:true,new:true,setDefaultsOnInsert:true}
     )
 
-    await sendOtpEmail(email,otp,purpose)
+    await sendOtpEmail(user.email,otp,purpose)
 
     return res.status(200).json({message:"OTP sent successfully"})
 }
@@ -191,14 +193,15 @@ if (purpose === "forgot password") {
 export const otpVerification = async(req,res)=>{
     try{
         const {email,otp,purpose,loginId} = req.body
+        const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : ""
+        const normalizedOtp = typeof otp === "string" ? otp.trim() : ""
 
         if(
             (purpose !== "register" && purpose !== "login" && purpose !=="password change" && purpose !== "forgot password") || 
-            typeof otp !== "string" ||
-            !/^\d{6}$/.test(otp) ||
-            (purpose === "register" && (typeof email !== "string" || !email)) ||
+            !/^\d{6}$/.test(normalizedOtp) ||
+            (purpose === "register" && !normalizedEmail) ||
             (purpose === "login" && (typeof loginId !== "string" || !loginId)) ||
-            (purpose === "forgot password" && (typeof email !== "string" || !email))
+            (purpose === "forgot password" && !normalizedEmail)
         ){
             return res.status(400).json({message:"A valid purpose, six-digit OTP, and required identifier are required"})
         }
@@ -209,19 +212,19 @@ export const otpVerification = async(req,res)=>{
         let otpRecord = null
 
         if(purpose === "register"){
-            pendingRegister = await PendingRegister.findOne({email})
+            pendingRegister = await PendingRegister.findOne({email: normalizedEmail}).sort({expiresAt: -1})
             if(!pendingRegister || (pendingRegister.expiresAt && pendingRegister.expiresAt <= now)){
                 return res.status(400).json({message:"Pending registration is invalid or expired"})
             }
 
-            otpRecord = await OtpVerification.findOne({email,purpose})
+            otpRecord = await OtpVerification.findOne({email: normalizedEmail,purpose})
         }else if(purpose === "forgot password"){
-            const user = await User.findOne({email})
+            const user = await User.findOne({email: { $regex: new RegExp(`^${escapeRegex(normalizedEmail)}$`, "i") }})
             if(!user){
                 return res.status(404).json({message:"User not found"})
             }
 
-            otpRecord = await OtpVerification.findOne({email,purpose})
+            otpRecord = await OtpVerification.findOne({email: normalizedEmail,purpose})
         }else{
             pendingLogin = await PendingLogin.findOne({loginId})
             if(!pendingLogin || !pendingLogin.expiresAt || pendingLogin.expiresAt <= now){
@@ -243,7 +246,7 @@ export const otpVerification = async(req,res)=>{
             return res.status(429).json({message:"Maximum OTP attempts exceeded"})
         }
 
-        const enteredOtpHash = hashOtp(otp)
+        const enteredOtpHash = hashOtp(normalizedOtp)
         const isOtpMatch = hashesMatch(otpRecord.otpHash,enteredOtpHash)
 
         if(!isOtpMatch){
@@ -307,6 +310,8 @@ export const otpVerification = async(req,res)=>{
             {expiresIn:"30d"}
         )
 
+        const hasSidebarAccess = user.role !== "admin" && await hasActiveMemberRecord(user.registerNumber)
+
         return res.status(200).json({
             message:"Login successful",
             token,
@@ -318,14 +323,15 @@ export const otpVerification = async(req,res)=>{
                 department:user.department,
                 registerNumber:user.registerNumber,
                 status:user.status,
-                role:user.role
+                role:user.role,
+                hasSidebarAccess
             }
         })
 
     }
 
     if(purpose === "forgot password"){
-        const user = await User.findOne({email})
+        const user = await User.findOne({email: { $regex: new RegExp(`^${escapeRegex(normalizedEmail)}$`, "i") }})
         if(!user){
             return res.status(404).json({message:"User not found"})
         }
@@ -367,7 +373,7 @@ export const verifyPasswordChangeOtp = async(req,res)=>{
 
         const otpRecord = await OtpVerification.findOne({email,purpose:"password change"})
 
-        const enteredOtpHash = hashOtp(otp)
+        const enteredOtpHash = hashOtp(normalizedOtp)
 
         const isOtpMatch = hashesMatch(
           otpRecord.otpHash,

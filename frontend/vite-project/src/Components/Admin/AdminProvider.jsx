@@ -1,10 +1,11 @@
-import React from 'react'
-import { useState, useCallback , useEffect } from 'react'
+import { useState, useEffect, useContext } from 'react'
 import AdminContext from './AdminContext'
+import AuthContext from '../AuthContext'
 import api from '../../Services/app'
 import toast from 'react-hot-toast'
 
 const AdminProvider = ({children}) => {
+    const { user } = useContext(AuthContext)
 
     const [users,setUsers] = useState([])
 
@@ -17,17 +18,6 @@ const AdminProvider = ({children}) => {
     const [departmentStats , setDepartmentStats] = useState([])
     const [studentStatusStats , setStudentStatusStats] = useState([])
     const [batchStudents , setBatchStudents] = useState([])
-
-    useEffect(()=>{
-
-        getStudentsData(),
-        getProfessorsData()
-        getDepartmentStats()
-        getStudentStatusStats()
-        getBatchWiseStudents()
-        
-
-    },[])
 
     //Manage roles
     const getUsers = async()=>{
@@ -255,6 +245,18 @@ const AdminProvider = ({children}) => {
       console.log(error)
     }
   }
+
+    useEffect(()=>{
+        if (!user?._id || user?.role !== 'admin') {
+            return
+        }
+
+        getStudentsData()
+        getProfessorsData()
+        getDepartmentStats()
+        getStudentStatusStats()
+        getBatchWiseStudents()
+    },[user?._id, user?.role])
 
   
 

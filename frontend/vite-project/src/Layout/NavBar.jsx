@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom'
 import AuthContext from '../Components/AuthContext'
 import Icon from '../Components/Icon'
 import Logo from '../Components/Logo'
+import { getWorkspaceLinks } from './navigationLinks'
 
 
 
@@ -26,6 +27,9 @@ const NavBar = () => {
   const { user, logout, loading } = useContext(AuthContext)
   const [menuOpen, setMenuOpen] = useState(false)
   const navigate = useNavigate()
+
+  const canAccessSidebar = Boolean(user && user.role !== 'admin' && user.hasSidebarAccess)
+  const links = canAccessSidebar ? getWorkspaceLinks(user.role) : []
 
   
 
@@ -121,27 +125,9 @@ const NavBar = () => {
       {menuOpen && (
         <div className="border-t border-slate-200/70 bg-white px-4 pb-5 pt-3 shadow-xl lg:hidden">
           <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
-            {links.map((link) => (
+            {user?.role === 'admin' && (
               <NavLink
-                key={link.to}
-                to={link.to}
-                onClick={closeMenu}
-                end={link.to === '/home'}
-                className={({ isActive }) =>
-                  [
-                    'rounded-xl px-4 py-3 text-sm font-semibold transition-colors',
-                    isActive
-                      ? 'bg-brand-50 text-brand-700'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900',
-                  ].join(' ')
-                }
-              >
-                {link.label}
-              </NavLink>
-            ))}
-            {user && (
-              <NavLink
-                to="/profile"
+                to="/admin"
                 onClick={closeMenu}
                 className={({ isActive }) =>
                   [
@@ -152,8 +138,38 @@ const NavBar = () => {
                   ].join(' ')
                 }
               >
-                My profile
+                Admin Dashboard
               </NavLink>
+            )}
+            {links.map((link) =>
+              link.soon ? (
+                <div
+                  key={link.label}
+                  className="flex cursor-not-allowed items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold text-slate-400"
+                >
+                  <span>{link.label}</span>
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                    Soon
+                  </span>
+                </div>
+              ) : (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  onClick={closeMenu}
+                  end={link.end}
+                  className={({ isActive }) =>
+                    [
+                      'rounded-xl px-4 py-3 text-sm font-semibold transition-colors',
+                      isActive
+                        ? 'bg-brand-50 text-brand-700'
+                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900',
+                    ].join(' ')
+                  }
+                >
+                  {link.label}
+                </NavLink>
+              )
             )}
           </nav>
 
