@@ -1,19 +1,9 @@
 import { useContext, useEffect, useState } from 'react'
 import OtpContext from './OtpContext'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import AuthContext from '../AuthContext'
 import Logo from '../Logo'
-
-const OTP_STATE_STORAGE_KEY = 'otpVerificationState'
-
-const readStoredOtpState = () => {
-  try {
-    const raw = sessionStorage.getItem(OTP_STATE_STORAGE_KEY)
-    return raw ? JSON.parse(raw) : {}
-  } catch {
-    return {}
-  }
-}
 
 const OtpVerification = () => {
 
@@ -24,55 +14,34 @@ const OtpVerification = () => {
 
   const navigate = useNavigate()
 
- const storedState = readStoredOtpState()
- const {email,purpose,loginId} = location.state || storedState
+ const {email,purpose,loginId} = location.state || {}
 
 
  const [otp,setOtp] = useState("")
  const [errorMessage,setErrorMessage] = useState("")
- const [isVerifying,setIsVerifying] = useState(false)
- const [isResending,setIsResending] = useState(false)
+ const [now,setNow] = useState(Date.now())
 
  useEffect(()=>{
-   if(location.state?.purpose){
-     try {
-       sessionStorage.setItem(OTP_STATE_STORAGE_KEY, JSON.stringify(location.state))
-     } catch {
-       // Ignore storage errors
-     }
-   }
- },[location.state])
+   const timer = window.setInterval(()=>setNow(Date.now()),1000)
+   return ()=>window.clearInterval(timer)
+ },[])
 
- const hasValidContext = Boolean(
-   (purpose === "register" && email) ||
-   (purpose === "login" && loginId) ||
-   (purpose === "forgot password" && email) ||
-   purpose === "password change"
- )
+
 
 const handleVerify = async(e)=>{
-  e.preventDefault()
-  if(isVerifying || !hasValidContext) return
 
 try{
-  setIsVerifying(true)
+  e.preventDefault()
   setErrorMessage("")
 
-  const cleanedOtp = otp.trim()
-  const response = await otpVerification(cleanedOtp,email,purpose,loginId)
-  try {
-    sessionStorage.removeItem(OTP_STATE_STORAGE_KEY)
-  } catch {
-    // Ignore storage errors
-  }
-
+  const response = await otpVerification(otp,email,purpose,loginId)
   if(purpose === "login"){
     localStorage.setItem("token",response.token)
     login(response.user)
     navigate('/home')
   }else if(purpose === "register"){
 
-    navigate('/login')
+    navigate('/home')
     
   }
 
@@ -91,16 +60,11 @@ try{
 catch(error){
   setErrorMessage(error.response?.data?.message || error.message || "OTP verification failed")
 }
-finally{
-  setIsVerifying(false)
-}
  }
 
- const resend = async()=>{
-  if(isResending || !hasValidContext) return
+ const resend = async(e)=>{
 
   try{
-     setIsResending(true)
      setErrorMessage("")
 
       await requestOtp(email,purpose,loginId)
@@ -108,9 +72,6 @@ finally{
   }
   catch(error){
     setErrorMessage(error.response?.data?.message || error.message || "OTP resend failed")
-  }
-  finally{
-    setIsResending(false)
   }
  }
 
@@ -141,41 +102,30 @@ finally{
                 id="otp-code"
                 value={otp}
                 placeholder="000000"
-                onChange={(e)=>setOtp(e.target.value.replace(/\s+/g, ''))}
+                onChange={(e)=>setOtp(e.target.value)}
                 type="text"
-                maxLength={6}
+                maxLength={10}
                 inputMode="numeric"
-                autoComplete="one-time-code"
                 pattern="[0-9]{6}"
                 required
                 className="h-14 w-full rounded-lg border border-[#DED8CE] bg-[#FDFCF9] px-4 text-center font-mono text-2xl tracking-[0.5em] text-[#292522] outline-none transition placeholder:text-[#C7C0B5] focus:border-[#701F32] focus:ring-4 focus:ring-[#701F32]/10"
               />
             </div>
 
-            {!hasValidContext && (
-              <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-                Verification session expired or was refreshed. Please start again from{" "}
-                <Link to="/register" className="font-semibold underline">Register</Link> or{" "}
-                <Link to="/login" className="font-semibold underline">Sign in</Link>.
-              </p>
-            )}
-
             {errorMessage && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{errorMessage}</p>}
 
             <button
               type="submit"
-              disabled={!hasValidContext || isVerifying}
                className="h-12 w-full rounded-lg bg-[#701F32] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#581827] focus:outline-none focus:ring-4 focus:ring-[#701F32]/20 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isVerifying ? "Verifying..." : "Verify OTP"}
+              Verify OTP
             </button>
             <button
               type="button"
               onClick={resend}
-              disabled={!hasValidContext || isResending}
               className="w-full rounded-lg px-4 py-2 text-sm font-medium text-[#701F32] transition hover:bg-[#F8F5EF] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isResending ? "Sending..." : "Resend"}
+              Resend
             </button>
           </form>
         </section>

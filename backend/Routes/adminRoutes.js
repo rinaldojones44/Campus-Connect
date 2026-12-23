@@ -17,14 +17,14 @@ const route = express.Router()
 
 //Student Data
 
-route.get("/studentData" , authMiddleware,admin,getStudentData)
+route.get("/studentData" , authMiddleware,getStudentData)
 route.post("/studentData/dataUpload",authMiddleware,admin,excelUpload.single("file"),studentDataUpload)
 route.put("/studentData/:id",authMiddleware,admin,updateData)
 route.put('/studentData/status/:registerNumber',authMiddleware,admin,updateStatus)
 
 //Professor Data 
 
-route.get("/professorData" , authMiddleware,admin,getProfessorData)
+route.get("/professorData" , authMiddleware,getProfessorData)
 route.post("/professorData/dataUpload",authMiddleware,admin,excelUpload.single("file"),professorDataUpload)
 route.put("/professorData/:id",authMiddleware,admin,updateProfessorData)
 route.put("/professorData/status/:registerNumber",authMiddleware,admin,updateProfessorStatus)

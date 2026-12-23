@@ -15,7 +15,6 @@ const Register = () => {
     const[department,setDepartment]= useState("")
     const[registerNumber , setRegisterNumber] = useState("")
     const[password,setPassword] = useState("")
-    const[isSubmitting, setIsSubmitting] = useState(false)
 
     const navigate = useNavigate()
 
@@ -23,30 +22,24 @@ const Register = () => {
 
     const handleSubmit = async(e)=>{
         e.preventDefault()
-        if(isSubmitting) return
-
-        const normalizedName = name.trim()
-        const normalizedEmail = email.trim().toLowerCase()
-        const normalizedRegisterNumber = registerNumber.trim()
 
         try{
-           setIsSubmitting(true)
            await api.post("campus/register",{
-                name: normalizedName,
-                email: normalizedEmail,
+                name,
+                email,
                 department,
-                registerNumber: normalizedRegisterNumber,
+                registerNumber,
                 password
             })
          
-         await requestOtp(normalizedEmail , "register")
+         await requestOtp(email , "register")
 
         resetForm()
          
         navigate('/otp' ,{
 
            state: {
-          email: normalizedEmail,
+          email,
           purpose: "register",
           
            }
@@ -58,9 +51,6 @@ const Register = () => {
         catch(error){
             toast.error(error.response?.data?.message || "Registration or OTP request failed")
             console.log(error)
-        }
-        finally{
-            setIsSubmitting(false)
         }
 
     }
@@ -134,9 +124,6 @@ const Register = () => {
                   id="register-email"
                   value={email}
                   type="email"
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck={false}
                   onChange={(e)=>setEmail(e.target.value)}
                   className="h-11 w-full rounded-lg border border-[#DED8CE] bg-white px-4 text-sm outline-none transition placeholder:text-[#A49D93] focus:border-[#701F32] focus:ring-4 focus:ring-[#701F32]/10"
                   placeholder="Enter your email"
@@ -193,7 +180,6 @@ const Register = () => {
                 <input
                   id="register-password"
                   value={password}
-                  type="password"
                   onChange={(e)=>setPassword(e.target.value)}
                   className="h-11 w-full rounded-lg border border-[#DED8CE] bg-white px-4 text-sm outline-none transition placeholder:text-[#A49D93] focus:border-[#701F32] focus:ring-4 focus:ring-[#701F32]/10"
                   placeholder="Create a password"
@@ -202,10 +188,10 @@ const Register = () => {
 
               <button
                 type="submit"
-                disabled={isSubmitting || !name.trim() || !email.trim() || !department || !registerNumber.trim() || !password}
+                disabled={!name || !email || !department || !registerNumber || !password}
                 className="mt-2 h-12 w-full rounded-lg bg-[#701F32] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#581827] focus:outline-none focus:ring-4 focus:ring-[#701F32]/20 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isSubmitting ? "Sending OTP..." : "Register"}
+                Register
               </button>
               <p className="pt-1 text-center text-sm text-[#716B63]">
                 Already have an account?{" "}
