@@ -9,14 +9,14 @@ const sendOtpEmail = async(email,otp,purpose)=>{
     
         service : "gmail",
         auth : {
-            user:process.env.EMAIL_USER,
-            pass:process.env.EMAIL_PASS
+            user:process.env.BREVO_SENDER_EMAIL,
+            pass:process.env.BREVO_API_KEY
         }
     })
 
     const Otp = await transporter.sendMail({
 
-        from : `"campus connect" <${process.env.EMAIL_USER}> `,
+        from : `"campus connect" <${process.env.BREVO_SENDER_EMAIL}> `,
         to:email,
         subject:`Otp verification for ${purpose}`,
         text:` This is your otp ${otp} Valid for 5 minutes`
