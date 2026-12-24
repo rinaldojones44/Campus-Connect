@@ -31,6 +31,8 @@ const professorLinks = [
   { to: '/attendance', label: 'Attendance' },
 ]
 
+const adminLinks = [{ to: '/admin', label: 'Admin Dashboard' }]
+
 const studentLinks = [
   { to: '/home', label: 'Dashboard' },
   { to: '/material', label: 'Study Materials' },
@@ -41,7 +43,14 @@ const NavBar = () => {
   const { user, logout, loading } = useContext(AuthContext)
   const [menuOpen, setMenuOpen] = useState(false)
   const navigate = useNavigate()
-  const links = user?.role === 'professor' ? professorLinks : studentLinks
+  const links =
+    user?.role === 'admin'
+      ? adminLinks
+      : user?.role === 'professor'
+        ? professorLinks
+        : user?.role === 'student'
+          ? studentLinks
+          : []
   
 
   
@@ -156,7 +165,7 @@ const NavBar = () => {
                 {link.label}
               </NavLink>
             ))}
-            {user && (
+            {user && user.role !== 'admin' && (
               <NavLink
                 to="/profile"
                 onClick={closeMenu}
