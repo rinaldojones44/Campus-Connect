@@ -1,6 +1,6 @@
 import express from 'express'
-import {  getStudentData, studentDataUpload, updateData, updateStatus } from '../Controllers/Admin/AdminStudentController.js'
-import {  getProfessorData, professorDataUpload, updateProfessorData, updateProfessorStatus } from '../Controllers/Admin/AdminProfessorController.js'
+import { createStudent, getStudentData, studentDataUpload, updateData, updateStatus } from '../Controllers/Admin/AdminStudentController.js'
+import { createProfessor, getProfessorData, professorDataUpload, updateProfessorData, updateProfessorStatus } from '../Controllers/Admin/AdminProfessorController.js'
 import { getStudent , updateCourseStatus } from '../Controllers/Admin/manageCourseStatus.js'
 
 import { authMiddleware, admin } from '../Middleware.js/authMiddleware.js'
@@ -18,6 +18,7 @@ const route = express.Router()
 //Student Data
 
 route.get("/studentData" , authMiddleware,getStudentData)
+route.post("/studentData", authMiddleware, admin, createStudent)
 route.post("/studentData/dataUpload",authMiddleware,admin,excelUpload.single("file"),studentDataUpload)
 route.put("/studentData/:id",authMiddleware,admin,updateData)
 route.put('/studentData/status/:registerNumber',authMiddleware,admin,updateStatus)
@@ -25,6 +26,7 @@ route.put('/studentData/status/:registerNumber',authMiddleware,admin,updateStatu
 //Professor Data 
 
 route.get("/professorData" , authMiddleware,getProfessorData)
+route.post("/professorData", authMiddleware, admin, createProfessor)
 route.post("/professorData/dataUpload",authMiddleware,admin,excelUpload.single("file"),professorDataUpload)
 route.put("/professorData/:id",authMiddleware,admin,updateProfessorData)
 route.put("/professorData/status/:registerNumber",authMiddleware,admin,updateProfessorStatus)

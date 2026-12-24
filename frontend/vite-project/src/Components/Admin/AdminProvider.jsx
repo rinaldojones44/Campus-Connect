@@ -77,6 +77,13 @@ const AdminProvider = ({children}) => {
       }
      }
 
+     // Create Student api
+     const createStudent = async(data) => {
+        const response = await api.post('/campus/studentData', data)
+        await getStudentsData()
+        return response.data
+     }
+
      //Student data update api
      const updateStudentData = async(editId,data)=>{
 
@@ -125,6 +132,13 @@ const AdminProvider = ({children}) => {
         console.log(error)
       }
     }
+
+     // Create Professor api
+     const createProfessor = async(data) => {
+       const response = await api.post('/campus/professorData', data)
+       await getProfessorsData()
+       return response.data
+     }
      
 
      // Professor data update api
@@ -283,12 +297,14 @@ const AdminProvider = ({children}) => {
 
       //Student Data 
       getStudentsData,
+      createStudent,
       updateStudentData,
       updateStatus,
       students,
 
       //Professor Data
       getProfessorsData,
+      createProfessor,
       updateProfessorData,
       updateProfessorStatus,
       professors,

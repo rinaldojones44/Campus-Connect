@@ -210,6 +210,75 @@ export const updateStatus = async(req,res)=>{
   }
 }
 
+export const createStudent = async(req,res)=>{
+  const {studentName, registerNumber, department, batch, phoneNumber, address} = req.body
+
+  if (![studentName, registerNumber, department, batch, phoneNumber, address].every(
+    (value) => typeof value === "string" && value.trim()
+  )) {
+    return res.status(400).json({
+      message: "Student name, register number, department, batch, phone number and address are required"
+    })
+  }
+
+  const trimmedStudentName = studentName.trim()
+  const trimmedRegisterNumber = registerNumber.trim()
+  const trimmedDepartment = department.trim()
+  const trimmedBatch = batch.trim()
+  const trimmedPhoneNumber = phoneNumber.trim()
+  const trimmedAddress = address.trim()
+
+  const validDepartments = User.schema.path("department")?.enumValues || []
+  if (validDepartments.length > 0 && !validDepartments.includes(trimmedDepartment)) {
+    return res.status(400).json({message: "Invalid department selected"})
+  }
+
+  const batchMatch = /^(\d{4})-(\d{4})$/.exec(trimmedBatch)
+  if (!batchMatch || Number(batchMatch[2]) <= Number(batchMatch[1])) {
+    return res.status(400).json({message: "Batch must be in YYYY-YYYY format (e.g., 2023-2026)"})
+  }
+
+  if (!/^[6-9]\d{9}$/.test(trimmedPhoneNumber)) {
+    return res.status(400).json({message: "Phone number must be a valid 10-digit Indian mobile number"})
+  }
+
+  try{
+    const existingStudent = await Student.findOne({registerNumber: trimmedRegisterNumber})
+    if (existingStudent) {
+      return res.status(409).json({message: "Register number already exists"})
+    }
+
+    const existingPhone = await Student.findOne({phoneNumber: trimmedPhoneNumber})
+    if (existingPhone) {
+      return res.status(409).json({message: "Phone number already exists"})
+    }
+
+    const newStudent = await Student.create({
+      studentName: trimmedStudentName,
+      registerNumber: trimmedRegisterNumber,
+      department: trimmedDepartment,
+      batch: trimmedBatch,
+      phoneNumber: trimmedPhoneNumber,
+      address: trimmedAddress
+    })
+
+    return res.status(201).json(newStudent)
+  }
+  catch(error){
+    if (error.code === 11000) {
+      if (error.keyPattern?.phoneNumber) {
+        return res.status(409).json({message: "Phone number already exists"})
+      }
+      return res.status(409).json({message: "Register number already exists"})
+    }
+    if (error.name === "ValidationError") {
+      return res.status(400).json({message: error.message})
+    }
+    console.error(error.stack)
+    return res.status(500).json({message: "Failed to create student"})
+  }
+}
+
 
 
 

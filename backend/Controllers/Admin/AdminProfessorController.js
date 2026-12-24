@@ -235,5 +235,69 @@ export const professorDataUpload = async(req,res)=>{
       }
 }
 
+export const createProfessor = async(req,res)=>{
+  const {professorName, registerNumber, department, degree, phoneNumber, address} = req.body
+
+  if (![professorName, registerNumber, department, degree, phoneNumber, address].every(
+    (value) => typeof value === "string" && value.trim()
+  )) {
+    return res.status(400).json({
+      message: "Professor name, register number, department, degree, phone number and address are required"
+    })
+  }
+
+  const trimmedProfessorName = professorName.trim()
+  const trimmedRegisterNumber = registerNumber.trim()
+  const trimmedDepartment = department.trim()
+  const trimmedDegree = degree.trim()
+  const trimmedPhoneNumber = phoneNumber.trim()
+  const trimmedAddress = address.trim()
+
+  const validDepartments = User.schema.path("department")?.enumValues || []
+  if (validDepartments.length > 0 && !validDepartments.includes(trimmedDepartment)) {
+    return res.status(400).json({message: "Invalid department selected"})
+  }
+
+  if (!/^[6-9]\d{9}$/.test(trimmedPhoneNumber)) {
+    return res.status(400).json({message: "Phone number must be a valid 10-digit Indian mobile number"})
+  }
+
+  try{
+    const existingProfessor = await Professor.findOne({registerNumber: trimmedRegisterNumber})
+    if (existingProfessor) {
+      return res.status(409).json({message: "Register number already exists"})
+    }
+
+    const existingPhone = await Professor.findOne({phoneNumber: trimmedPhoneNumber})
+    if (existingPhone) {
+      return res.status(409).json({message: "Phone number already exists"})
+    }
+
+    const newProfessor = await Professor.create({
+      professorName: trimmedProfessorName,
+      registerNumber: trimmedRegisterNumber,
+      department: trimmedDepartment,
+      degree: trimmedDegree,
+      phoneNumber: trimmedPhoneNumber,
+      address: trimmedAddress
+    })
+
+    return res.status(201).json(newProfessor)
+  }
+  catch(error){
+    if (error.code === 11000) {
+      if (error.keyPattern?.phoneNumber) {
+        return res.status(409).json({message: "Phone number already exists"})
+      }
+      return res.status(409).json({message: "Register number already exists"})
+    }
+    if (error.name === "ValidationError") {
+      return res.status(400).json({message: error.message})
+    }
+    console.error(error.stack)
+    return res.status(500).json({message: "Failed to create professor"})
+  }
+}
+
 
 
