@@ -1,31 +1,45 @@
-import nodemailer from 'nodemailer'
+import Mailjet from "node-mailjet";
 
-const sendEmail = async(to,subject,text)=>{
+const sendEmail = async (to, subject, text) => {
+    try {
+        const mailjet = Mailjet.apiConnect(
+            process.env.MAILJET_API_KEY,
+            process.env.MAILJET_SECRET_KEY
+        );
 
-     try{
+        const recipients = Array.isArray(to)
+            ? to
+            : to.split(",");
 
-        const transporter = nodemailer.createTransport({
+        const response = await mailjet
+            .post("send", { version: "v3.1" })
+            .request({
+                Messages: recipients.map((email) => ({
+                    From: {
+                        Email: process.env.MAILJET_SENDER_EMAIL,
+                        Name: "Campus Connect"
+                    },
+                    To: [
+                        {
+                            Email: email.trim()
+                        }
+                    ],
+                    Subject: subject,
+                    TextPart: text
+                }))
+            });
 
-            service : "gmail",
-            auth : {
-                user:process.env.EMAIL_USER,
-                pass:process.env.EMAIL_PASS
-            }
-        })
+        console.log("Emails accepted by Mailjet");
 
-        const info = await transporter.sendMail({
-            from : `"campus connect" <${process.env.EMAIL_USER}> `,
-            to,
-            subject,
-            text
-        })
-        console.log("Email sent:" , info.messageId)
-        return info
+        return response.body;
 
-     }
-     catch(error){
-        console.log(error.message)
-     }
-}
+    } catch (error) {
+        console.error(
+            "Mailjet error:",
+            error.statusCode,
+            error.message
+        );
+    }
+};
 
-export default sendEmail
+export default sendEmail;
