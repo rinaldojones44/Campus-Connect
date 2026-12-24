@@ -3,6 +3,8 @@ import axios from 'axios'
 const RAW_API_URL = 'https://campus-connect-1-89m8.onrender.com/api' || 'http://localhost:5000/api'
 const API_URL = RAW_API_URL.replace(/\/+$/, '')
 
+// const API_URL = `http://localhost:5000/api`
+
 const api = axios.create({
     baseURL: API_URL
 })
