@@ -124,13 +124,13 @@ const MainContent = () => {
               <Icon name={primaryAction.icon} size={16} />
               {primaryAction.label}
             </Link>
-            <Link
+            {/* <Link
               to="/event"
               className="inline-flex items-center gap-2 rounded-lg border border-[#E5E0D8] bg-white px-4 py-2.5 text-sm font-semibold text-[#701F32] transition-colors hover:bg-[#FDFCFB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#701F32]"
             >
               Explore events
               <Icon name="arrowRight" size={15} />
-            </Link>
+            </Link> */}
           </div>
         </header>
 
