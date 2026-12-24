@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom'
 import AuthContext from '../Components/AuthContext'
 import Icon from '../Components/Icon'
 import Logo from '../Components/Logo'
+import AdminContext from '../Components/Admin/AdminContext'
 
 
 
@@ -41,8 +42,10 @@ const studentLinks = [
 
 const NavBar = () => {
   const { user, logout, loading } = useContext(AuthContext)
+  const{students} = useContext(AdminContext)
   const [menuOpen, setMenuOpen] = useState(false)
   const navigate = useNavigate()
+
   const links =
     user?.role === 'admin'
       ? adminLinks
@@ -132,6 +135,7 @@ const NavBar = () => {
             </>
           )}
 
+         {students?.some(student => student.registerNumber === user.registerNumber && student.status === 'Active') &&(
           <button
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
@@ -141,10 +145,13 @@ const NavBar = () => {
           >
             <Icon name={menuOpen ? 'x' : 'menu'} size={19} />
           </button>
+         )}
         </div>
       </div>
 
-      {menuOpen && (
+      {/* {students?.some(student => student.registerNumber === user.registerNumber && student.status === 'Active')} */}
+
+      {menuOpen &&  (
         <div className="border-t border-slate-200/70 bg-white px-4 pb-5 pt-3 shadow-xl lg:hidden">
           <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
             {links.map((link) => (
